@@ -1,0 +1,16 @@
+/backup/
+/dist/
+/tests/*.png
+*.exe
+*.lnk
+*.reg
+*.log
+*.tmp
+*.pdb
+*.zip
+.env
+.env.*
+node_modules/
+.vs/
+Thumbs.db
+Desktop.ini

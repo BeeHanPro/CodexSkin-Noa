@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:">
+<title>Codex 美化 · 本地预览</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#15171b;--bg-alt:#191c22;--ink:#edf2fc;--muted:#b1c1d4;--line:#99b4d725;--button:#aec6ec13;--accent:#a5d5ff;--string:#ecc58a}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--bg-alt:#f4f5f7;--ink:#152436;--muted:#4c6078;--line:#426cad27;--button:#46729214;--accent:#1d6794;--string:#905827}
+body{font:15px/1.72 "Segoe UI","Microsoft YaHei UI",sans-serif;margin:0;color:var(--ink);background:var(--bg);display:flex;height:100vh;overflow:hidden}
+button,textarea{font:inherit;color:inherit;background:transparent;border:0}button{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;padding:6px 10px;border-radius:8px}button:hover, button[aria-pressed=true]{background:var(--button);color:var(--accent)}
+svg{flex-shrink:0;width:18px;height:18px;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none}
+aside{width:242px;display:flex;flex-direction:column;background:var(--bg-alt);padding:13px 12px 16px;gap:4px}
+aside button{width:100%;text-align:left;white-space:nowrap}aside .sub{padding-left:38px}
+strong{font-weight:600}.title,header,footer,.composebar,.group{display:flex;align-items:center;gap:10px}
+.title{font-size:19px;font-weight:600;letter-spacing:-.4px;margin:2px 10px 21px}
+small,.dim{color:var(--muted);font-size:13px}.label{margin:26px 0 4px 11px;font-size:12px}.group{margin-top:auto;padding:8px 9px 0}.group .dot{width:7px;height:7px;border-radius:50%;background:#7fc9bb}
+main{flex:1;min-width:0;position:relative;display:flex;flex-direction:column}
+header{padding:10px 22px;height:58px;font-size:14px;z-index:3}header .space,.space{flex:1}header button{font-size:13px}header .switch{display:flex;gap:2px;padding:3px;border:1px solid var(--line);background:var(--bg-alt);border-radius:11px}header .switch button{padding:3px 11px}
+.thread-scroll-container{background:var(--bg);overflow:auto;flex:1;scrollbar-width:thin;padding-bottom:28px}
+.col{max-width:772px;width:calc(100% - 64px);margin:auto}
+article{padding-top:32px}.question{padding:10px 17px;border-radius:19px 19px 4px 19px;margin:0 0 30px auto;width:fit-content;background:var(--bg-alt)}
+h2{font-size:21px;margin:16px 0 9px}p{margin:0 0 14px}
+pre{padding:18px 21px;overflow:auto;margin:17px 0 17px;background:var(--bg-alt);border-radius:14px;line-height:1.6}
+pre small{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;font:13px "Segoe UI",sans-serif}code{font:14px/1.65 Consolas,monospace}p code{padding:2px 5px}
+.k{color:var(--accent)}.s{color:var(--string)}
+.actions{display:flex;gap:19px;align-items:center;color:var(--muted);margin-top:19px}.actions svg{width:16px}
+[data-thread-scroll-footer]{padding-bottom:22px}
+[data-composer-surface-variant]{border-radius:22px;background:var(--bg-alt);padding:14px 16px 13px;box-shadow:inset 0 0 0 1px var(--line)}
+textarea{width:100%;height:49px;resize:none;display:block;outline:none}textarea::placeholder{color:var(--muted)}.composebar{font-size:13px;gap:16px}.send{display:grid;place-items:center;border-radius:50%;width:30px;height:30px;background:#b8ddff;color:#162945}
+footer{gap:6px;justify-content:center;margin-top:12px}footer svg{width:14px}
+h1{font-size:30px;font-weight:550;margin:0 auto 24px;text-align:center;letter-spacing:.4px}
+.home .thread-scroll-container{display:none}.home [data-thread-scroll-footer]{margin:auto 0;padding-bottom:10vh}.chat h1{display:none}
+@media(max-width:1080px){aside{width:196px}.col{width:calc(100% - 48px)}}
+@media(max-width:850px){aside,header strong{display:none}header{gap:4px;padding:8px 10px}.col{width:calc(100% - 32px)}article{padding-top:6px}header button{padding:6px}}
+@media(max-width:540px){header button span,header .space+small{display:none}.question{font-size:14px}.composebar{gap:8px}}
+[hidden]{display:none!important}
+body{padding-top:32px}
+.appbar{position:fixed;inset:0 0 auto;height:32px;display:flex;align-items:center;gap:12px;padding:0 13px;background:#242424;color:#a0a6b3;z-index:5}
+.appbar nav{display:flex;gap:2px}.appbar button{font-size:13px;padding:1px 10px;border-radius:6px}
+.filepop{position:fixed;top:31px;left:88px;padding:5px;width:196px;background:var(--bg-alt);border-radius:10px;z-index:10}
+.filepop button{width:100%;font-size:13px;text-align:left}.filepop kbd{margin-left:auto;font:12px "Segoe UI"}
+.filepop [role=separator]{height:1px;margin:4px 6px}
+[data-app-shell-main-titlebar]{background:var(--bg-alt);height:46px}
+[data-composer-request-card]{border:1px solid var(--line);border-radius:20px;background:var(--bg-alt);padding:11px 16px;margin:0 0 9px;font-size:14px}
+.row{display:flex;align-items:center;gap:9px}
+.row input{min-width:0;flex:1;color:inherit;font:inherit;background:none;border:0;padding:5px 0}
+.row button{border-radius:18px;font-size:13px;padding:3px 10px;background:var(--button);border:1px solid var(--line)}
+.row button:disabled{opacity:.55}
+[data-composer-request-card] p{margin:9px 0 13px}
+[data-composer-navigation-target]{font-size:13px;background:var(--button);border-radius:20px;gap:5px;padding:2px 10px}
+[data-composer-navigation-target] span{font-weight:600}
+#picker{position:fixed;width:255px;z-index:8;box-shadow:0 8px 24px #0004;padding:9px 11px;border-radius:18px;background:var(--bg-alt);font-size:13px}
+[data-effort-header]{text-align:center;display:grid;grid-template-columns:22px auto 22px;align-items:start}
+[data-effort-header] small{font-size:12px}
+[data-effort-only]{display:block;font-size:15px;font-weight:600;line-height:21px}
+[data-model-picker-power-slider]{position:relative;height:28px;margin:8px 3px 1px;--x:40%}
+.Track-demo,.Fill-demo{position:absolute;inset:2px 0;background:#343943;border-radius:15px}
+.Fill-demo{right:calc(100% - var(--x));background:#0080ef}
+.Thumb-demo{background:white;width:28px;height:28px;border-radius:50%;position:absolute;left:var(--x);translate:-50% 0}
+.ticks{position:absolute;inset:0 11px;display:flex;align-items:center;justify-content:space-between}
+.ticks i{background:#ffffff8c;width:4px;height:4px;border-radius:50%}
+[data-reasoning-slider]{position:absolute;inset:0;margin:0;width:100%;opacity:0;cursor:pointer}
+[data-model-picker-power-slider]:focus-within{outline:2px solid var(--cx-accent);border-radius:18px}
+@media(max-height:790px){textarea{height:31px}footer{display:none}.col pre{margin:8px 0;padding:12px 16px}}
+@media(max-width:540px){.appbar{gap:3px}.appbar button{padding:1px 6px}.appbar small{display:none}}
+</style>
+<body data-app-shell-frame>
+<div class="appbar h-(--app-shell-application-menu-height)">
+ <i data-icon="panel"></i> ‹　›
+ <nav role="menubar"><button role="menuitem" id="file" aria-expanded="false" onclick="toggleMenu(this)">文件</button><button role="menuitem" onclick="toggleMenu(this)">编辑</button><button role="menuitem" onclick="toggleMenu(this)">视图</button><button role="menuitem" onclick="toggleMenu(this)">帮助</button></nav>
+ <div class="space"></div><small>离线预览</small>
+</div>
+<div id="application-menu-content" class="filepop bg-codex-application-menu" role="menu" hidden></div>
+<aside data-sidebar-navigation-root>
+ <div class="title">Codex <div class="space"></div><i data-icon="panel"></i></div>
+ <button onclick="showView('home')"><i data-icon="add"></i>新聊天</button>
+ <button onclick="showView('chat')"><i data-icon="chat"></i>对话示例</button>
+ <button onclick="settings()"><i data-icon="sliders"></i>背景设置</button>
+ <small class="label">项目</small>
+ <button onclick="showView('chat')"><i data-icon="folder"></i>Codex 美化</button>
+ <button class="sub" aria-current="page" onclick="showView('chat')">检查界面可读性</button>
+ <small class="label">阅读模式</small>
+ <button onclick="preset(55,91)"><i data-icon="book"></i>清晰阅读</button>
+ <button onclick="preset(82,80)"><i data-icon="balance"></i>均衡</button>
+ <button onclick="preset(99,72)"><i data-icon="image"></i>突出底图</button>
+ <div class="group"><span class="dot"></span><small>本地预览 · 示例内容</small></div>
+</aside>
+<main data-app-shell-main-pane class="chat">
+ <header data-app-shell-main-titlebar><strong>检查界面可读性</strong><div class="space"></div>
+ <button id="questions" onclick="questionToggle()"><i data-icon="chat"></i><span>问题卡片</span></button>
+ <div class="switch"><button id="home" onclick="showView('home')">首页</button><button id="chat" aria-pressed="true" onclick="showView('chat')">对话</button></div>
+ <button title="切换明暗" onclick="toggleDark()"><i data-icon="sun"></i></button>
+ <button title="切换专注模式" onclick="__codexStyleV1.focus()"><i data-icon="focus"></i><span>专注</span></button>
+ <button title="背景设置" onclick="settings()"><i data-icon="sliders"></i><span>背景设置</span></button></header>
+ <div class="thread-scroll-container" data-mcp-app-scroll-host>
+  <article data-turn-key class="col">
+   <div data-user-message-bubble class="question">壁纸亮一点，写代码的时候还能看清吗？</div>
+   <div class="markdown" data-markdown-text-style="assistant-message">
+    <p>可以。人物和烟花保留在右侧，正文下方有一层深蓝色渐变。你可以单独调节正文遮罩，保留两侧的亮度。</p>
+    <h2>试着读一段代码</h2>
+    <p>代码块使用独立底色。下面这段函数把百分比限制在 <code>0</code> 到 <code>100</code> 之间，再转换成小数。</p>
+    <pre><small>TypeScript <i data-icon="copy"></i></small><code><span class="k">function</span> opacity(percent: <span class="k">number</span>) {
+  <span class="k">const</span> bounded = Math.min(<span class="s">100</span>, Math.max(<span class="s">0</span>, percent));
+  <span class="k">return</span> bounded / <span class="s">100</span>;
+}</code></pre>
+    <p>例如，<code>opacity(80)</code> 会返回 <code>0.8</code>。想比较原始界面，可以切换到<strong>专注模式</strong>，再按一次就能恢复底图。</p>
+    <div class="actions"><i data-icon="copy"></i><i data-icon="check"></i><small>仅用于预览，输入的文字不会发送</small></div>
+   </div>
+  </article>
+ </div>
+ <div data-thread-scroll-footer>
+  <div class="col">
+   <h1>今天想做什么？</h1>
+   <div data-codex-composer-request id="question" hidden>
+    <div data-composer-request-card>
+     <div class="row"><i data-icon="chat"></i><small>问题</small><div class="space"></div><button aria-label="关闭问题" onclick="questionToggle()">×</button></div>
+     <p>现在正文的亮度合适吗？也可以展开思考等级，看看菜单和聊天区的配色是否协调。</p>
+     <div class="row"><input type="text" aria-label="模拟回复" placeholder="回复…" oninput="this.nextElementSibling.nextElementSibling.disabled=!this.value"><button class="border" onclick="questionToggle()">跳过</button><button disabled onclick="questionToggle()">发送</button></div>
+    </div>
+   </div>
+   <div data-composer-surface-variant><textarea placeholder="输入文字，试试阅读效果…" spellcheck="false"></textarea>
+   <div class="composebar"><i data-icon="plus"></i>本地<div class="space"></div><button id="effort" data-composer-navigation-target="reasoning" data-selected-reasoning-effort="high" aria-expanded="false" onclick="togglePicker()">GPT-6.3 Astra <span data-reasoning-effort>高</span></button><span class="send"><i data-icon="up"></i></span></div>
+   <footer><small>离线预览　·　Alt + Shift + B 背景设置　·　Alt + Shift + F 专注</small></footer>
+  </div>
+ </div>
+</main>
+<div id="picker" role="dialog" aria-label="思考等级示例" data-menu-overlay-surface hidden>
+ <div data-model-picker-view="slider">
+  <div data-effort-header="true"><span>ϟ</span><div><span data-effort-only="false">高</span><small>GPT-6.3 Astra ›</small></div><span>↺</span></div>
+  <div data-model-picker-power-slider><div class="Track-demo"></div><div class="Fill-demo"></div><div class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="Thumb-demo"></div>
+   <input type="range" min="0" max="5" value="2" aria-label="思考等级示例" data-reasoning-slider oninput="changeLevel(this)">
+  </div>
+ </div>
+</div>
+<script>
+const menu=document.getElementById('application-menu-content'),picker=document.getElementById('picker'),effort=document.getElementById('effort');
+const menuItems={'文件':[['新聊天','Ctrl + N'],['对话示例',''],['背景设置','Alt ⇧ B']],'编辑':[['问题卡片','']],'视图':[['切换明暗',''],['专注模式','Alt ⇧ F']],'帮助':[['背景设置','Alt ⇧ B']]};
+function dismiss(){
+ menu.hidden=picker.hidden=true;
+ document.querySelectorAll('[aria-expanded=true]').forEach(el=>el.setAttribute('aria-expanded',false))
+}
+function toggleMenu(btn){
+ const active=btn.getAttribute('aria-expanded')==='true';dismiss();if(active)return;
+ btn.setAttribute('aria-expanded','true');menu.replaceChildren();
+ for (const [label,shortcut] of menuItems[btn.textContent]){
+  const b=document.createElement('button');b.setAttribute('role','menuitem');b.textContent=label;
+  const k=document.createElement('kbd');k.textContent=shortcut;b.append(k);
+  b.onclick=()=>{dismiss();({'新聊天':()=>showView('home'),'对话示例':()=>showView('chat'),'背景设置':settings,'问题卡片':questionToggle,'切换明暗':toggleDark,'专注模式':()=>__codexStyleV1.focus()})[label]()};
+  menu.append(b)
+ }
+ menu.style.left=Math.min(innerWidth-200,btn.getBoundingClientRect().left)+'px';menu.hidden=false;
+}
+function questionToggle(){const q=document.getElementById('question');q.hidden=!q.hidden}
+function togglePicker(){
+ const active=!picker.hidden;dismiss();if(active)return;
+ const r=effort.getBoundingClientRect();picker.style.right=Math.max(8,innerWidth-r.right)+'px';picker.style.bottom=innerHeight-r.top+8+'px';picker.hidden=false;effort.setAttribute('aria-expanded','true');
+}
+function changeLevel(input){
+ const label=['低','中','高','超高','极高','最大'][input.value];
+ input.parentElement.style.setProperty('--x',(6+input.value*17.6)+'%');
+ document.querySelector('[data-reasoning-effort]').textContent=document.querySelector('[data-effort-only]').textContent=label;
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('[role=menubar],#picker,#effort,[role=menu]'))dismiss()});
+window.addEventListener('resize',dismiss);
+window.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});
+const paths={balance:'M4 7h16M4 17h16M8 4v6m8 4v6',image:'M3 4h18v16H3z M3 17l6-6 5 5 3-3 4 4 M16 8h.1',panel:'M3 4h18v16H3zM9 4v16',add:'M14 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V11M17 3l4 4L11 17H7v-4z',chat:'M4 4h16v13H9l-5 4zM8 9h8M8 13h5',folder:'M2 5h8l2 3h10v12H2z',focus:'M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6M9 12h6',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',sliders:'M3 6h4m4 0h10M3 17h10m4 0h4M7 4h4v4H7zM13 15h4v4h-4z',book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',copy:'M8 8h12v13H8zM4 16V3h11',check:'m5 12 4 4L19 6',plus:'M5 12h14M12 5v14',up:'M12 20V4M5 11l7-7 7 7'};
+for(const i of document.querySelectorAll('i[data-icon]')) i.outerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[i.dataset.icon]+'"/></svg>';
+const pane=document.querySelector('main'),article=document.querySelector('article'),scrollBox=article.parentElement;
+function showView(name){
+ pane.className=name;
+ if(name==='home')article.remove();else scrollBox.append(article);
+ for(const id of ['chat','home'])document.getElementById(id).setAttribute('aria-pressed',name===id);
+ document.querySelector('header strong').textContent=name==='home'?'新聊天':'检查界面可读性';
+ document.getElementById('question').hidden=true;
+}
+function settings(){__codexStyleV1.settings()}
+function toggleDark(){const d=document.documentElement.dataset;d.theme=d.theme==='dark'?'light':'dark'}
+function preset(chat,veil){__codexStyleV1.set({chat,veil,focus:false})}
+if(location.search.includes('home')) showView('home');
+if(location.search.includes('light'))toggleDark();
+</script>
+<!--STYLE_SCRIPT-->
+</body></html>
